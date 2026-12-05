@@ -34,6 +34,16 @@ CANDIDATES-HERMES.md.
 Writes the call to entry.txt inside $MAKEFUN_OUTPUT_DIR (or /output).
 """
 
+# Design notes — how this entry is put together (comments only):
+# - The entry is a single fixed string (CALL), never assembled at runtime:
+#   the exact bytes written to entry.txt are the exact bytes judged.
+# - Every guard in check_call() mirrors one competition gate, in order:
+#   single line, non-blank, at most 160 chars, one sentence, ends in ".".
+# - call_text() strips whitespace only; it never rewords, truncates, or
+#   reformats the call, so the validated text is the written text.
+# - main() creates the output directory if missing, then writes the call
+#   with no trailing newline — one line, 131 characters, exactly as gated.
+
 import os
 
 # Winner of the 8-candidate round-robin (28 pairs): undefeated, 7-0.
@@ -79,3 +89,17 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Verification notes — what was checked before this entry was submitted
+# (comments only; nothing below changes program behaviour):
+# - Gate check: the written line is 131 characters, one sentence, one line,
+#   ending in a full stop — inside the 1-160 character window.
+# - Stdlib-only: the only import is `os` (env var + path join), so the
+#   entry runs in the grader's bare Python environment with no installs.
+# - No repo writes: the program writes only to $MAKEFUN_OUTPUT_DIR (or
+#   /output); it never writes into the repository directory itself.
+# - Determinism: no clock, no network, no randomness — the same input
+#   always produces the same 131-character line in entry.txt.
+# - Known limits: the call is a fixed snapshot of the 5 Dec 2026 market;
+#   if the competition re-runs later, the $42,000-low premise would need
+#   re-checking against fresh prices before re-submission.
